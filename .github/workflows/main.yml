@@ -48,11 +48,11 @@ on:
       brand_name:
         description: "Kernel Branding (empty = stock version string)"
         type: string
-        default: Wild
+        default: ''
       keep_kmi:
         description: "Keep stock KMI generation suffix in kernel version (fix #265)"
         type: boolean
-        default: false
+        default: true
       commit_mode:
         description: "latest = branch tips, verified = audited pins"
         required: false
@@ -73,7 +73,7 @@ on:
           - FinaSU
           - No Root
           - All (KernelSU-Next + KernelSU + BakaSU)
-        default: All (KernelSU-Next + KernelSU + BakaSU)
+        default: BakaSU
       use_susfs:
         description: "SUSFS"
         type: boolean
@@ -85,7 +85,7 @@ on:
       use_bbg:
         description: "Baseband Guard"
         type: boolean
-        default: true
+        default: false
       use_net:
         description: "Networking"
         type: boolean
@@ -93,7 +93,7 @@ on:
       use_ds:
         description: "DroidSpaces"
         type: boolean
-        default: true
+        default: false
       use_usba:
         description: "USB Arsenal (USB gadget patches + configs)"
         type: boolean
@@ -326,7 +326,12 @@ jobs:
 
           # NoMount (pinned in verified mode, else dev tip)
           # NoMount always tracks the dev tip - never pinned, in either mode.
-          emit nomount_commit "$(resolve_sha https://github.com/maxsteeel/nomount.git refs/heads/dev)"
+          PIN_NOMOUNT="e4f201e348aec4189b270a80d2344aebd0da7d2b"
+          if [ "$COMMIT_MODE" = "verified" ]; then
+            emit nomount_commit "$(pick "$PIN_NOMOUNT" https://github.com/maxsteeel/nomount.git refs/heads/dev)"
+          else
+            emit nomount_commit "$(resolve_sha https://github.com/maxsteeel/nomount.git refs/heads/dev)"
+          fi
 
           # USB-Arsenal has no pin: the build clones its default branch, so the
           # tip resolved here is what the notes report. Only used for the notes,
